@@ -45,21 +45,32 @@ router.get('/:id', async function (req, res, next) {
   }
 });
 router.post('/', async function (req, res, next) {
-  let newProduct = new productModel({
-    title: req.body.title,
-    slug: slugify(req.body.title, {
-      replacement: '-',
-      remove: undefined,
-      lower: true
-    }),
-    price: req.body.price,
-    description: req.body.description,
-    images: req.body.images,
-    category: req.body.category
-  })
-  await newProduct.save();
-  await inventoryService.createInventory(newProduct._id);
-  res.send(newProduct)
+  try {
+    let newProduct = new productModel({
+      title: req.body.title,
+      slug: slugify(req.body.title, {
+        replacement: '-',
+        remove: undefined,
+        lower: true
+      }),
+      price: req.body.price,
+      description: req.body.description,
+      images: req.body.images,
+      category: req.body.category
+    })
+    await newProduct.save();
+    await inventoryService.createInventory(newProduct._id);
+    res.status(201).send({
+      success: true,
+      message: "Product created successfully",
+      data: newProduct
+    })
+  } catch (error) {
+    res.status(400).send({
+      success: false,
+      message: error.message
+    })
+  }
 })
 router.put('/:id', async function (req, res, next) {
   //cach 1
